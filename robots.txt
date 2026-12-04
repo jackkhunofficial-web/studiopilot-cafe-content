@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jackkhunofficial-web.github.io/studiopilot-cafe-content/sitemap.xml
