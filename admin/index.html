@@ -1,1 +1,157 @@
-&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;&lt;title&gt;StudioPilot Admin Desk&lt;/title&gt;&lt;style&gt;body{font:15px system-ui;background:#f3f5f4;color:#182b28;margin:0}header{background:#182b28;color:white;padding:20px}main{max-width:900px;margin:20px auto;padding:0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:white;border:1px solid #dfe5e1;border-radius:12px;padding:16px}label{display:block;font-weight:650;margin:9px 0 4px}input,select,textarea{width:100%;padding:9px;border:1px solid #ccd5cf;border-radius:8px;box-sizing:border-box;font:inherit}textarea{min-height:70px}button{background:#182b28;color:white;border:0;border-radius:8px;padding:10px;margin:8px 4px 0}.item{border:1px solid #dfe5e1;border-radius:8px;padding:10px;margin:7px 0;cursor:pointer}.active{border:2px solid #182b28}.muted{color:#66736d}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.stat{background:white;padding:12px;border:1px solid #dfe5e1;border-radius:9px}.stat b{display:block;font-size:22px}@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;header&gt;&lt;h1&gt;StudioPilot · Admin Desk&lt;/h1&gt;&lt;div&gt;Local inquiry and order tracker&lt;/div&gt;&lt;/header&gt;&lt;main&gt;&lt;p&gt;&lt;b&gt;Prototype:&lt;/b&gt; Data stays in this browser only. No server sync, AI API, automatic leads or payment connection. Do not enter sensitive data.&lt;/p&gt;&lt;div class="stats"&gt;&lt;div class="stat"&gt;Inquiries&lt;b id="n1"&gt;0&lt;/b&gt;&lt;/div&gt;&lt;div class="stat"&gt;Confirmed&lt;b id="n2"&gt;0&lt;/b&gt;&lt;/div&gt;&lt;div class="stat"&gt;In production&lt;b id="n3"&gt;0&lt;/b&gt;&lt;/div&gt;&lt;div class="stat"&gt;Delivered&lt;b id="n4"&gt;0&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="grid"&gt;&lt;section class="card"&gt;&lt;h2&gt;Add inquiry&lt;/h2&gt;&lt;label&gt;Business&lt;/label&gt;&lt;input id="biz"&gt;&lt;label&gt;Contact / username&lt;/label&gt;&lt;input id="contact"&gt;&lt;label&gt;Source&lt;/label&gt;&lt;select id="source"&gt;&lt;option&gt;Marketplace&lt;/option&gt;&lt;option&gt;Website&lt;/option&gt;&lt;option&gt;Referral&lt;/option&gt;&lt;option&gt;Other&lt;/option&gt;&lt;/select&gt;&lt;label&gt;Brief&lt;/label&gt;&lt;textarea id="brief"&gt;&lt;/textarea&gt;&lt;button onclick="add()"&gt;Save inquiry&lt;/button&gt;&lt;/section&gt;&lt;section class="card"&gt;&lt;h2&gt;Selected record&lt;/h2&gt;&lt;div id="detail" class="muted"&gt;Select a record.&lt;/div&gt;&lt;/section&gt;&lt;section class="card"&gt;&lt;h2&gt;Pipeline&lt;/h2&gt;&lt;div id="list"&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class="card"&gt;&lt;h2&gt;Caption draft helper&lt;/h2&gt;&lt;p class="muted"&gt;Template-based, not generative AI.&lt;/p&gt;&lt;label&gt;Product&lt;/label&gt;&lt;input id="product" placeholder="Iced latte"&gt;&lt;label&gt;Business&lt;/label&gt;&lt;input id="brand" placeholder="Cafe name"&gt;&lt;label&gt;Hook&lt;/label&gt;&lt;input id="hook" placeholder="A refreshing afternoon break"&gt;&lt;button onclick="draft()"&gt;Create draft&lt;/button&gt;&lt;textarea id="out"&gt;&lt;/textarea&gt;&lt;/section&gt;&lt;/div&gt;&lt;/main&gt;&lt;script&gt;const K='sp_admin_v3';let rows=JSON.parse(localStorage.getItem(K)||'[]'),cur=null;function esc(s){return String(s||'').replace(/[&amp;&lt;&gt;"']/g,c=>({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','"':'&amp;quot;','\u0027':'&amp;apos;'}[c]))}function save(){localStorage.setItem(K,JSON.stringify(rows));render()}function add(){if(!biz.value.trim())return alert('Business name required');rows.unshift({id:Date.now(),biz:biz.value,contact:contact.value,source:source.value,brief:brief.value,status:'New inquiry',pkg:'Not selected',price:'',notes:''});cur=rows[0].id;biz.value='';contact.value='';brief.value='';save()}function choose(id){cur=id;render()}function upd(k,v){let r=rows.find(x=>x.id===cur);if(r){r[k]=v;save()}}function del(){if(confirm('Delete this record?')){rows=rows.filter(x=>x.id!==cur);cur=null;save()}}function render(){n1.textContent=rows.length;n2.textContent=rows.filter(x=>x.status==='Order confirmed').length;n3.textContent=rows.filter(x=>x.status==='In production').length;n4.textContent=rows.filter(x=>x.status==='Delivered').length;list.innerHTML=rows.map(x=>'&lt;div class="item '+(x.id===cur?'active':'')+'" onclick="choose('+x.id+')"&gt;&lt;b&gt;'+esc(x.biz)+'&lt;/b&gt;&lt;br&gt;&lt;small&gt;'+esc(x.source)+' · '+esc(x.status)+'&lt;/small&gt;&lt;/div&gt;').join('')||'&lt;p class="muted"&gt;No inquiries yet.&lt;/p&gt;;let r=rows.find(x=>x.id===cur);if(!r){detail.textContent='Select a record.';return}detail.innerHTML='&lt;b&gt;'+esc(r.biz)+'&lt;/b&gt;&lt;label&gt;Contact&lt;/label&gt;&lt;input value="'+esc(r.contact)+'" onchange="upd(\'contact\',this.value)"&gt;&lt;label&gt;Brief&lt;/label&gt;&lt;textarea onchange="upd(\'brief\',this.value)"&gt;'+esc(r.brief)+'&lt;/textarea&gt;&lt;label&gt;Status&lt;/label&gt;&lt;select onchange="upd(\'status\',this.value)"&gt;'+['New inquiry','Brief received','Offer sent','Order confirmed','In production','Client review','Delivered','Closed - no sale'].map(s=>'&lt;option '+(r.status===s?'selected':'')+'&gt;'+s+'&lt;/option&gt;').join('')+'&lt;/select&gt;&lt;label&gt;Package&lt;/label&gt;&lt;select onchange="upd(\'pkg\',this.value)"&gt;'+['Not selected','Basic — $15','Standard — $29','Premium — $49'].map(s=>'&lt;option '+(r.pkg===s?'selected':'')+'&gt;'+s+'&lt;/option&gt;').join('')+'&lt;/select&gt;&lt;label&gt;Agreed price&lt;/label&gt;&lt;input value="'+esc(r.price)+'" onchange="upd(\'price\',this.value)"&gt;&lt;label&gt;Notes&lt;/label&gt;&lt;textarea onchange="upd(\'notes\',this.value)"&gt;'+esc(r.notes)+'&lt;/textarea&gt;&lt;button onclick="del()"&gt;Delete&lt;/button&gt;'}}function draft(){out.value='Take a pause at '+(brand.value||'our cafe')+'. '+(product.value||'our signature favorite')+' is just right for '+(hook.value||'a little moment to recharge')+'. Visit us and make today a little better.'}render();&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+&lt;title&gt;StudioPilot Admin Desk&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}
+body{font:15px system-ui,sans-serif;background:#f3f5f4;color:#182b28;margin:0;padding:0}
+header{background:#182b28;color:white;padding:20px}
+header h1{margin:0 0 4px;font-size:22px}
+main{max-width:960px;margin:20px auto;padding:0 14px}
+.warning{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px;margin:16px 0;font-size:14px;line-height:1.5}
+.warning b{color:#856404}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.stat{background:white;padding:12px;border:1px solid #dfe5e1;border-radius:9px;text-align:center}
+.stat b{display:block;font-size:24px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:white;border:1px solid #dfe5e1;border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:17px}
+label{display:block;font-weight:600;margin:8px 0 4px;font-size:13px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #ccd5cf;border-radius:8px;font:inherit;font-size:14px}
+textarea{min-height:60px;resize:vertical}
+button{background:#182b28;color:white;border:0;border-radius:8px;padding:9px 16px;margin:6px 4px 0;cursor:pointer;font:inherit;font-size:14px}
+button:hover{opacity:0.9}
+button.danger{background:#c0392b}
+button.secondary{background:#6c757d}
+button.sm{padding:5px 10px;font-size:13px;margin:2px}
+.item{border:1px solid #dfe5e1;border-radius:8px;padding:10px;margin:7px 0;cursor:pointer;transition:border-color 0.15s}
+.item:hover{border-color:#182b28}
+.item.active{border:2px solid #182b28;background:#f8f9f8}
+.item.muted{opacity:0.6}
+.muted{color:#66736d;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.row input,.row select,.row textarea{flex:1;min-width:0}
+.hidden{display:none}
+#editPanel{background:white;border:1px solid #dfe5e1;border-radius:12px;padding:16px;margin:14px 0}
+#tmplHelper{background:#e8f5e9;border:1px solid #4caf50;border-radius:8px;padding:10px;margin:8px 0;font-size:13px;line-height:1.5}
+#tmplHelper strong{color:#2e7d32}
+#recList{max-height:400px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #dfe5e1;padding:6px 8px;text-align:left}
+th{background:#f0f2f1}
+select.status-sel{width:auto;min-width:120px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;StudioPilot &amp;middot; Admin Desk&lt;/h1&gt;
+  &lt;div&gt;Local inquiry and order tracker &amp;mdash; no server&lt;/div&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;div class="warning"&gt;
+    &lt;b&gt;Prototype Notice:&lt;/b&gt; All data is stored only in this browser's localStorage.
+    It is not shared or synced anywhere. There is no server, no secure login, no real AI, and no payment processing.
+    &lt;b&gt;Do not enter sensitive customer data.&lt;/b&gt; This is a local management prototype only.
+  &lt;/div&gt;
+
+  &lt;div class="stats"&gt;
+    &lt;div class="stat"&gt;Total&lt;b id="nTotal"&gt;0&lt;/b&gt;&lt;/div&gt;
+    &lt;div class="stat"&gt;Confirmed&lt;b id="nConfirmed"&gt;0&lt;/b&gt;&lt;/div&gt;
+    &lt;div class="stat"&gt;In Production&lt;b id="nProduction"&gt;0&lt;/b&gt;&lt;/div&gt;
+    &lt;div class="stat"&gt;Delivered&lt;b id="nDelivered"&gt;0&lt;/b&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="grid"&gt;
+    &lt;section class="card"&gt;
+      &lt;h2&gt;Add Inquiry&lt;/h2&gt;
+      &lt;label for="fBiz"&gt;Business Name &lt;span style="color:red"&gt;*&lt;/span&gt;&lt;/label&gt;
+      &lt;input id="fBiz" placeholder="Business name"&gt;
+      &lt;label for="fContact"&gt;Contact / Username &lt;span style="color:red"&gt;*&lt;/span&gt;&lt;/label&gt;
+      &lt;input id="fContact" placeholder="Contact or username"&gt;
+      &lt;label for="fSource"&gt;Source&lt;/label&gt;
+      &lt;input id="fSource" placeholder="How they found you"&gt;
+      &lt;label for="fBrief"&gt;Brief&lt;/label&gt;
+      &lt;textarea id="fBrief" placeholder="Project brief"&gt;&lt;/textarea&gt;
+      &lt;button onclick="saveInquiry()"&gt;Save Inquiry&lt;/button&gt;
+    &lt;/section&gt;
+
+    &lt;section class="card"&gt;
+      &lt;h2&gt;Inquiries&lt;/h2&gt;
+      &lt;div id="recList"&gt;&lt;/div&gt;
+      &lt;div id="editPanel" class="hidden"&gt;
+        &lt;h3 style="margin:0 0 10px"&gt;Edit Record&lt;/h3&gt;
+        &lt;input type="hidden" id="editIdx"&gt;
+        &lt;label for="efContact"&gt;Contact&lt;/label&gt;
+        &lt;input id="efContact"&gt;
+        &lt;label for="efBrief"&gt;Brief&lt;/label&gt;
+        &lt;textarea id="efBrief"&gt;&lt;/textarea&gt;
+        &lt;label for="efStatus"&gt;Status&lt;/label&gt;
+        &lt;select id="efStatus"&gt;
+          &lt;option&gt;New inquiry&lt;/option&gt;
+          &lt;option&gt;Brief received&lt;/option&gt;
+          &lt;option&gt;Offer sent&lt;/option&gt;
+          &lt;option&gt;Order confirmed&lt;/option&gt;
+          &lt;option&gt;In production&lt;/option&gt;
+          &lt;option&gt;Client review&lt;/option&gt;
+          &lt;option&gt;Delivered&lt;/option&gt;
+          &lt;option&gt;Closed - no sale&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;label for="efPackage"&gt;Package&lt;/label&gt;
+        &lt;select id="efPackage"&gt;
+          &lt;option&gt;Not selected&lt;/option&gt;
+          &lt;option&gt;Basic $15&lt;/option&gt;
+          &lt;option&gt;Standard $29&lt;/option&gt;
+          &lt;option&gt;Premium $49&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;label for="efPrice"&gt;Agreed Price&lt;/label&gt;
+        &lt;input id="efPrice" placeholder="e.g. $350"&gt;
+        &lt;label for="efNotes"&gt;Notes&lt;/label&gt;
+        &lt;textarea id="efNotes"&gt;&lt;/textarea&gt;
+        &lt;button onclick="saveEdit()"&gt;Save Changes&lt;/button&gt;
+        &lt;button class="secondary" onclick="cancelEdit()"&gt;Cancel&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+
+  &lt;div style="margin-top:16px"&gt;
+    &lt;div id="tmplHelper"&gt;
+      &lt;strong&gt;Template Caption Helper (NOT AI):&lt;/strong&gt; Use these templates for drafting captions.
+      These are manual templates only &amp;mdash; not generated by AI. Edit as needed before use.
+      &lt;br&gt;&lt;strong&gt;Template 1 - Promotion:&lt;/strong&gt; "Check out [Business Name]'s latest offering!
+      [Brief description]. Contact [Contact] to learn more."
+      &lt;br&gt;&lt;strong&gt;Template 2 - Intro:&lt;/strong&gt; "We're excited to introduce [Business Name].
+      They specialize in [brief description]. Get in touch with [Contact] for more info."
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div style="margin-top:16px;text-align:center"&gt;
+    &lt;button class="danger sm" onclick="deleteSelected()" id="delBtn" disabled&gt;Delete Selected&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+(function(){
+  "use strict";
+  var STORAGE_KEY="sp_admin_v4";
+  function loadItems(){try{var d=localStorage.getItem(STORAGE_KEY);return d?JSON.parse(d):[]}catch(e){return []}}
+  function saveItems(arr){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(arr))}catch(e){alert("Storage error: "+e.message)}}
+  var items=loadItems();
+  function esc(s){if(s===null||s===undefined)return "";var d=document.createElement("div");d.appendChild(document.createTextNode(String(s)));return d.innerHTML}
+  function updateStats(){try{document.getElementById("nTotal").textContent=items.length;document.getElementById("nConfirmed").textContent=items.filter(function(x){return x.status==="Order confirmed"}).length;document.getElementById("nProduction").textContent=items.filter(function(x){return x.status==="In production"}).length;document.getElementById("nDelivered").textContent=items.filter(function(x){return x.status==="Delivered"}).length}catch(e){}}
+  var selIdx=-1;
+  window.saveInquiry=function(){var biz=document.getElementById("fBiz").value.trim();var contact=document.getElementById("fContact").value.trim();if(!biz||!contact){alert("Business Name and Contact are required.");return}items.push({id:Date.now(),biz:biz,contact:contact,source:document.getElementById("fSource").value.trim(),brief:document.getElementById("fBrief").value.trim(),status:"New inquiry",package:"Not selected",price:"",notes:"",ts:Date.now()});saveItems(items);document.getElementById("fBiz").value="";document.getElementById("fContact").value="";document.getElementById("fSource").value="";document.getElementById("fBrief").value="";renderList();updateStats()};
+  function renderList(){var lst=document.getElementById("recList");lst.innerHTML="";if(items.length===0){lst.innerHTML="&lt;p class='muted'&gt;No inquiries yet.&lt;/p&gt;";return}var tbl=document.createElement("table");var thead=document.createElement("thead");var trH=document.createElement("tr");["&lt;input type='checkbox' id='selAll' onchange='toggleAll(this)'&gt;","Business","Contact","Status","Package","&lt;button class='sm secondary' onclick='selectAll()'&gt;Select All&lt;/button&gt;"].forEach(function(h){var th=document.createElement("th");th.innerHTML=h;trH.appendChild(th)});thead.appendChild(trH);tbl.appendChild(thead);var tbody=document.createElement("tbody");items.forEach(function(it,i){var tr=document.createElement("tr");tr.className=i===selIdx?"active":"";var cls=(it.status==="Closed - no sale")?"muted":"";var td1=document.createElement("td");var cb=document.createElement("input");cb.type="checkbox";cb.checked=(i===selIdx);cb.setAttribute("data-idx",i);cb.onclick=function(){selectRecord(i)};td1.appendChild(cb);tr.appendChild(td1);var td2=document.createElement("td");td2.innerHTML=cls?("&lt;span class='"+cls+"'&gt;"+esc(it.biz)+"&lt;/span&gt;"):esc(it.biz);td2.style.cursor="pointer";td2.onclick=function(){selectRecord(i)};tr.appendChild(td2);var td3=document.createElement("td");td3.innerHTML=esc(it.contact);td3.style.cursor="pointer";td3.onclick=function(){selectRecord(i)};tr.appendChild(td3);var td4=document.createElement("td");var ss=document.createElement("select");ss.className="status-sel";ss.onchange=(function(idx,s){return function(){items[idx].status=s.value;saveItems(items);renderList();updateStats()}})(i,ss);var statuses=["New inquiry","Brief received","Offer sent","Order confirmed","In production","Client review","Delivered","Closed - no sale"];statuses.forEach(function(st){var o=document.createElement("option");o.value=st;o.textContent=st;if(it.status===st)o.selected=true;ss.appendChild(o)});td4.appendChild(ss);tr.appendChild(td4);var td5=document.createElement("td");var pk=document.createElement("select");pk.onchange=(function(idx,p){return function(){items[idx].package=p.value;saveItems(items);renderList()}})(i,pk);var pkgs=["Not selected","Basic $15","Standard $29","Premium $49"];pkgs.forEach(function(pk2){var o=document.createElement("option");o.value=pk2;o.textContent=pk2;if(it.package===pk2)o.selected=true;pk.appendChild(o)});td5.appendChild(pk);tr.appendChild(td5);tbody.appendChild(tr)});tbl.appendChild(tbody);lst.appendChild(tbl)}
+  function selectRecord(i){selIdx=i;var it=items[i];document.getElementById("editPanel").classList.remove("hidden");document.getElementById("editIdx").value=i;document.getElementById("efContact").value=it.contact||"";document.getElementById("efBrief").value=it.brief||"";document.getElementById("efStatus").value=it.status||"New inquiry";document.getElementById("efPackage").value=it.package||"Not selected";document.getElementById("efPrice").value=it.price||"";document.getElementById("efNotes").value=it.notes||"";document.getElementById("delBtn").disabled=false;renderList()}
+  window.saveEdit=function(){var i=parseInt(document.getElementById("editIdx").value);if(isNaN(i)||i>=items.length)return;items[i].contact=document.getElementById("efContact").value.trim();items[i].brief=document.getElementById("efBrief").value.trim();items[i].status=document.getElementById("efStatus").value;items[i].package=document.getElementById("efPackage").value;items[i].price=document.getElementById("efPrice").value.trim();items[i].notes=document.getElementById("efNotes").value.trim();saveItems(items);cancelEdit();renderList();updateStats()};
+  window.cancelEdit=function(){document.getElementById("editPanel").classList.add("hidden");selIdx=-1;document.getElementById("delBtn").disabled=true;renderList()};
+  window.selectAll=function(){selIdx=-1;renderList()};
+  window.toggleAll=function(cb){};
+  window.deleteSelected=function(){if(selIdx&lt;0){alert("No record selected.");return}if(!confirm("Delete this record? This cannot be undone."))return;items.splice(selIdx,1);saveItems(items);cancelEdit();renderList();updateStats()};
+  renderList();updateStats();
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
