@@ -6,66 +6,90 @@
 
 ## What This Is
 
-StudioPilot is a **concept project** for delivering polished social-media content (post designs + captions) to cafés and restaurants.  
+StudioPilot is a **concept project** for delivering polished social-media content (post designs + captions) to cafés and restaurants.
 The site consists of:
 
 - **`index.html`** – a public-facing, static landing page describing the service.
 - **`admin/index.html`** – a browser-local admin prototype (the "StudioPilot Admin Order Desk") that runs entirely in your browser with no server.
-
-There is **no live backend**, **no database**, **no authentication**, and **no external API calls**. Everything is static HTML stored in this public GitHub repository.
-
----
-
-## Live URLs
-
-| Item | URL |
-|------|-----|
-| Public Landing Page | `https://jackkhunofficial-web.github.io/studiopilot-cafe-content/` (or `https://jackkhunofficial-web.github.io/studiopilot-cafe-content/index.html`) |
-| Admin Prototype | `https://jackkhunofficial-web.github.io/studiopilot-cafe-content/admin/index.html`
+- **`docs/DEMO_PORTFOLIO.md`** – fictional demo campaign work for a sample café.
+- **`docs/OPERATIONS.md`** – honest description of the order lifecycle, intake, QA, channels, and prototype limitations.
 
 ---
 
-## What Is NOT Connected (Yet)
+## What This Is NOT
 
-❌ No backend server or API  
-❌ No shared database  
-❌ No authentication / login system  
-❌ No real AI content-generation API  
-❌ No inquiry or order submission form  
-❌ No file delivery / download of final assets  
-❌ No payment processing  
-
-This repository is a **prototype and design showcase** only.
+| Item | Status |
+|---|---|
+| Live backend | ❌ No server, no API, no cloud |
+| Shared database | ❌ `localStorage` only |
+| Authentication | ❌ No login, no auth |
+| Real AI / automated content generation | ❌ Template-based drafting only |
+| Automated lead acquisition | ❌ Manual inquiry entry |
+| Payment processing | ❌ Test pricing only |
+| Published Fiverr gig or live storefront | ❌ Repository code only |
+| Client results or testimonials | ❌ Demo content is entirely fictional |
 
 ---
 
-## Repository Structure
+## Project Structure
 
 ```
 studiopilot-cafe-content/
-├── index.html          ← Public landing page
+├── index.html              # Public landing page
 ├── admin/
-│   └── index.html      ← Browser-local admin order desk (prototype)
+│   └── index.html          # Browser-local admin order desk
 ├── docs/
-│   └── INTEGRATIONS.md  ← Notes on remaining launch integrations
-└── README.md           ← This file
+│   ├── DEMO_PORTFOLIO.md   # Fictional demo campaign for "Ember & Bean"
+│   └── OPERATIONS.md       # Honest ops guide & prototype limitations
+├── robots.txt
+└── README.md
 ```
 
 ---
 
-## Safe Next Steps
+## Links
 
-If you want to move this from prototype toward a real product, here are low-risk next steps:
-
-1. **Wire up a contact form** (e.g. Formspree, Netlify Forms, or a simple `mailto:`) so visitors can submit inquiries.
-2. **Connect a real AI API** (OpenAI, Anthropic, etc.) to generate captions or image ideas.
-3. **Add a backend** (Node.js / Express, Python / FastAPI, or a serverless function) to handle orders and file delivery.
-4. **Integrate a payment processor** (Stripe, PayPal) for actual transactions.
-5. **Set up authentication** if the admin area should be private.
-6. **Add real test results / testimonials** once you have working integrations and real clients.
+| Page | Description |
+|---|---|
+| [Landing Page](index.html) | Public-facing service page |
+| [Admin Desk](admin/index.html) | Browser-local inquiry & order tracker |
+| [Demo Portfolio](docs/DEMO_PORTFOLIO.md) | Fictional sample campaign (Ember & Bean) |
+| [Operations](docs/OPERATIONS.md) | Honest lifecycle, QA, channels, limitations |
 
 ---
 
-## License
+## Admin Desk
 
-This is a public showcase. Feel free to use it as a starting point for your own projects.
+The admin panel (`admin/index.html`) is **browser-local only**:
+
+- All data lives in `localStorage`. It is **not shared** with any server.
+- There is no secure login, no real AI, no payment processing.
+- **Do not enter sensitive customer data.** This is a local management prototype only.
+
+Owner must **authorize API keys and third-party services** before any real integrations.
+Payment integration is planned for **last** — after content pipeline, QA, and acquisition channels are verified.
+
+---
+
+## Pricing
+
+The prices shown on the landing page and in the admin desk are **test/demo pricing** only and have no connection to any live billing system.
+
+---
+
+## Demo Content
+
+All sample content, testimonials, portfolio items, and campaign copy within this repository are **fictional demo work**. They are not results for any actual client.
+
+---
+
+## Getting Started
+
+1. Clone this repository.
+2. Open `index.html` in a browser for the public landing page.
+3. Open `admin/index.html` in a browser for the admin prototype.
+4. Read `docs/DEMO_PORTFOLIO.md` and `docs/OPERATIONS.md` for full context.
+
+---
+
+Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.
