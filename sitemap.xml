@@ -1,6 +1,7 @@
-?xml version="1.0" encoding="UTF-8"?>
-urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  url
-    lochttps://jackkhunofficial-web.github.io/studiopilot-cafe-content/loc
-    changefreqmonthlychangefreq
-  urlurlset
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://jackkhunofficial-web.github.io/studiopilot-cafe-content/&lt;/loc&gt;
+    &lt;changefreq&gt;monthly&lt;/changefreq&gt;
+  &lt;/url&gt;
+&lt;/urlset&gt;
